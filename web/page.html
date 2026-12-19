@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Memories Rescue · Restore your Snapchat export</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Zm0-8h18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .3-1 2m0 3h.01"/></symbol>
+</defs></svg>
+<header>
+<div class="brand"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="6" y="8" width="30" height="32" rx="6" fill="#ffc953" transform="rotate(-13 20 24)"/><g transform="rotate(8 28 24)"><rect x="13" y="6" width="30" height="35" rx="6" fill="#fffdf7"/><circle cx="23" cy="16" r="3.5" fill="#ffc953" stroke="none"/><path d="M14 30l8-7 5 4 7-8 8 9v4H14Z" fill="currentColor" stroke-linejoin="round"/></g></svg>Memories Rescue</div>
+<button class="quiet" data-guide="helpBox"><svg class="icon"><use href="#help"/></svg>Export help</button>
+</header>
+<main>
+<section class="intro">
+<div class="tag"><span></span> Snapchat My Data</div>
+<h1>Your Memories,<br><em>back in order.</em></h1>
+<p>Turn your Snapchat export into a photo and video library with the original dates, captions and stickers.</p>
+<div class="privacy"><svg class="icon"><use href="#lock"/></svg><div><strong>Everything stays on your device.</strong><br>No uploads, accounts, tracking or network calls.</div></div>
+</section>
+<section class="card" id="card" aria-label="Restore your Memories">
+<div id="start">
+<div class="art"><!--ART--></div>
+<h2><span class="wide">Drop your ZIP files here</span><span class="small">Choose your ZIP files</span></h2>
+<p>Include all parts of your Snapchat export.</p>
+<label class="primary" for="archives"><svg class="icon"><use href="#plus"/></svg>Choose ZIP files<input type="file" id="archives" multiple accept=".zip,application/zip"></label>
+<label class="link" for="directory" id="folderLabel"><svg class="icon"><use href="#folder"/></svg>Choose an extracted folder<input type="file" id="directory" webkitdirectory multiple></label>
+</div>
+<div id="work" hidden><h2 id="phase"></h2><progress id="bar"></progress><p id="count" role="status"></p></div>
+<div id="review" hidden>
+<h2>Review your export</h2>
+<div id="stats"></div>
+<p id="range"></p><p id="warnings"></p>
+<label id="clean"><input type="checkbox" id="keep"> Also keep photos without overlays</label>
+<p>GPS is included where available. Originals stay untouched.</p>
+<button class="primary" id="direct">Choose output folder &amp; restore</button>
+<button id="zip">Restore to ZIP</button>
+</div>
+<div id="result" hidden><h2>Your library is ready</h2><div id="totals"></div><p id="summary"></p></div>
+<div id="batch" hidden><a id="download" class="primary"></a><button id="more">Prepare next ZIP →</button></div>
+<p id="error" role="alert"></p>
+<button class="link" id="reset" hidden>Start over</button>
+</section>
+</main>
+<footer><span>Memories Rescue &nbsp; / &nbsp; v0.1</span><nav><button data-guide="about">How it works</button><button data-guide="phone">Get it on your phone</button></nav></footer>
+<dialog id="helpBox"><h2>Request your export</h2>
+<ol><li>In Snapchat open Settings → Privacy Controls → My Data.</li><li>Turn on <b>Export your Memories</b> and choose <b>Request Only Memories</b>.</li><li>Choose All Time, include JSON if offered, and submit.</li><li>Download every ZIP part before the link expires. In Safari, look in Files → Downloads.</li></ol>
+<p>Choose the files together. A list of links alone won’t contain your photos or videos.</p></dialog>
+<dialog id="about"><h2>How it works</h2>
+<p>Choose your official export. Your browser reads the history locally, matches photos and videos and checks for duplicates. You can review the scan before saving.</p>
+<p>We restore dates in UTC, merge photo overlays and group files by year and month. Filename dates fill gaps. Undated files are skipped. Video overlays stay in your export.</p>
+<p>Keep this tab open. For large libraries or individual files over 128 MiB, use the Windows app. Keep your original ZIPs until you’ve checked your copies.</p></dialog>
+<dialog id="phone"><h2>Get it on your phone</h2>
+<p><b>iPhone or iPad</b><br>In Safari, download each ZIP. Open Files → Downloads and tap a ZIP to unpack it. Open a month, select your photos and videos, then tap Share → Save Images or Save Videos.</p>
+<p><b>Android</b><br>Extract each ZIP in Files. Move the year folders into Pictures or DCIM and let your gallery refresh.</p>
+<p>Check a small batch first. Sort by date taken. Some galleries show the date added instead.</p></dialog>
+<script>/*SCRIPT*/</script></body></html>
