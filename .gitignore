@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.mov
+*.json
+*.sqlite*
