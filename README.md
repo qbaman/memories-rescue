@@ -1,6 +1,6 @@
 # Memories Rescue 0.1
 
-Restore photos and videos from your own official Snapchat My Data export into dated folders on Windows. Keep your original export until you have checked your copies and backed them up.
+Restore photos and videos from your own official Snapchat My Data export into dated folders on Windows or in a modern browser. Keep your original export until you have checked your copies and backed them up.
 
 **100% local.** No uploads, accounts, analytics or network calls. The program never signs in to Snapchat or follows download links. It reads the export in place and writes copies only after confirmation. Choose local folders outside cloud sync and network drives. Your photos can include GPS coordinates, and the report can contain filenames and local paths.
 
@@ -32,6 +32,22 @@ Snapchat gives you your data back in the most useless format possible, probably 
 1. In Snapchat open Settings → Privacy Controls → My Data.
 2. Turn on **Export your Memories**. Choose **Request Only Memories**, then **All Time**. Include JSON if offered.
 3. Submit your request. The download link expires. Download **every ZIP part** while it works. If the export only contains links, request another export that includes the media.
+
+## Run in a browser
+
+The web app is a single file at [web/index.html](web/index.html). Download the file and open it in a current desktop browser, or load it from a trusted HTTPS site. The GitHub source viewer displays code. On iPhone or iPad use Safari with an HTTPS copy of the page. Files may only preview a saved HTML file.
+
+Loading a hosted copy requires a connection. After loading, the web app makes no network calls. It has no analytics, accounts, external fonts or uploads. Keep the tab open and the screen awake. No media is sent to the host.
+
+1. Select all ZIP parts together from Files or Downloads. An extracted folder also works in browsers with a folder picker.
+2. Check the review screen, then choose ZIP output or a separate local output folder if offered. Direct folder access is mainly available in desktop Chrome and Edge. Repeating a folder restore reuses byte-identical output. The browser cannot set filesystem modification times on direct writes.
+3. Save each ZIP before requesting the next. Batches aim for 48 MiB. A single larger file gets its own ZIP. The final part contains report.txt. Download runs cannot resume after closing the tab. On iPhone tap each ZIP in Files to extract it, then follow the phone instructions below.
+
+Use a current browser with native deflate streams, Web Crypto and worker canvas support. Web processing handles one Memory at a time, with a 128 MiB per-file limit and a 32 MiB limit per history. Large images and movies may exceed a phone’s memory before reaching these limits. For very large exports use the Windows app. The browser uses the dates embedded in media and ZIP entries. The desktop instructions about .rescue.sqlite, file times and the 64 MiB history limit apply only to Windows.
+
+### Web development
+
+From the web folder run `npm ci` then `npm run build` to regenerate index.html. Only development requires Node and package installation. Serve the web folder locally with `python -m http.server 3000 --bind 127.0.0.1`. For browser tests install the Python requirements and Playwright 1.62.0 in a test environment, install Chromium and WebKit with Playwright and run `python -m tests.browser` from the repository root while the server is running.
 
 ## Run on Windows
 
