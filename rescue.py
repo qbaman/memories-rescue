@@ -93,3 +93,63 @@ def publish(reader, db, root, temp, item, overlay, clean, stop):
             except FileExistsError:
                 pass
         index += 1
+
+
+def process(plan, destination, keep=False, progress=lambda *args: None, stop=lambda: False):
+    root = output_path(plan, destination)
+    counts = dict(processed=0, skipped=0, duplicates=0, merged=0, clean=0, bytes=0)
+    notes = list(plan.warnings)
+    total = len(plan.items)
+    status = 'Complete'
+    with closing(sqlite3.connect(root / '.rescue.sqlite')) as db, Reader() as reader, TemporaryDirectory(dir=root) as work:
+        db.execute('CREATE TABLE IF NOT EXISTS files(token TEXT PRIMARY KEY, name TEXT, size INTEGER)')
+        for i, item in enumerate(plan.items, 1):
+            label = Path(item.source.name).name if item.source else f'History entry {i}'
+            try:
+                check(stop)
+                if item.duplicate:
+                    counts['duplicates'] += 1
+                elif not item.source:
+                    raise ValueError('Missing media. Check for another ZIP part.')
+                elif not item.date:
+                    raise ValueError('No reliable date in history or filename.')
+                else:
+                    overlay = None if item.video else item.overlay
+                    args = reader, db, root, Path(work), item
+                    if keep and overlay:
+                        created, size = publish(*args, None, True, stop)
+                        counts['clean'] += created
+                        counts['bytes'] += size
+                    created, size = publish(*args, overlay, False, stop)
+                    counts['bytes'] += size
+                    if created:
+                        counts['processed'] += 1
+                        counts['merged'] += bool(overlay)
+                    else:
+                        raise ValueError('Already processed.')
+            except Cancelled:
+                status = 'Cancelled'
+                counts['skipped'] += total - i + 1
+                notes.append(f'{total-i+1} remaining entries skipped after cancellation.')
+                break
+            except (OSError, ValueError, SyntaxError, Image.DecompressionBombError, BadZipFile) as error:
+                if isinstance(error, OSError) and error.errno in (errno.ENOSPC, errno.EACCES, errno.EROFS):
+                    raise
+                counts['skipped'] += 1
+                notes.append(f'{label} — {friendly(error)}')
+            progress('Restoring', i, total)
+    summary = (f"{status}  ·  {total:,} Memories\n"
+               f"Processed {counts['processed']:,}    Skipped {counts['skipped']:,}    "
+               f"Duplicates removed {counts['duplicates']:,}\n"
+               f"Overlays merged {counts['merged']:,}    Clean copies added {counts['clean']:,}\n"
+               f"Output {counts['bytes']:,} bytes\n{root}")
+    index = 0
+    while True:
+        report = root / (f'report-{index}.txt' if index else 'report.txt')
+        try:
+            with report.open('x', encoding='utf-8') as stream:
+                stream.write('\n'.join([summary, '', *notes]))
+            break
+        except FileExistsError:
+            index += 1
+    return counts, summary, notes, report
