@@ -21,8 +21,8 @@
 <section class="intro">
 <div class="tag"><span></span> Snapchat My Data</div>
 <h1>Your Memories,<br><em>back in order.</em></h1>
-<p>Turn your Snapchat export into a photo and video library with the original dates, captions and stickers.</p>
-<div class="privacy"><svg class="icon"><use href="#lock"/></svg><div><strong>Everything stays on your device.</strong><br>No uploads, accounts, tracking or network calls.</div></div>
+<p>Restore the dates on your Snapchat photos and videos. Keep captions and stickers on your photos.</p>
+<div class="privacy"><svg class="icon"><use href="#lock"/></svg><div><strong>Everything stays on your device.</strong><br>No uploads, accounts or tracking. Works offline.</div></div>
 </section>
 <section class="card" id="card" aria-label="Restore your Memories">
 <div id="start">
@@ -38,12 +38,12 @@
 <div id="stats"></div>
 <p id="range"></p><p id="warnings"></p>
 <label id="clean"><input type="checkbox" id="keep"> Also keep photos without overlays</label>
-<p>GPS is included where available. Originals stay untouched.</p>
+<p>Photos include GPS where available. No network calls during processing. ZIP downloads are split into batches for large exports.</p>
 <button class="primary" id="direct">Choose output folder &amp; restore</button>
 <button id="zip">Restore to ZIP</button>
 </div>
-<div id="result" hidden><h2>Your library is ready</h2><div id="totals"></div><p id="summary"></p></div>
-<div id="batch" hidden><a id="download" class="primary"></a><button id="more">Prepare next ZIP →</button></div>
+<div id="result" hidden><h2 id="finished">Your library is ready</h2><div id="totals"></div><p id="summary"></p></div>
+<div id="batch" hidden><p id="batchNote">Save this part before preparing the next one. Keep this tab open until you have all the downloads.</p><a id="download" class="primary"></a><button id="more">Prepare next ZIP →</button></div>
 <p id="error" role="alert"></p>
 <button class="link" id="reset" hidden>Start over</button>
 </section>

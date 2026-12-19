@@ -69,11 +69,13 @@ function receive({data:{type,data:d}}) {
     el('download').href=url
     el('download').download='Memories-'+d.number+'.zip'
     text('download','Download ZIP '+d.number+' · '+size(d.blob.size))
+    visible('batchNote',!d.last)
     visible('more',!d.last)
     el('more').disabled=true
   } else if (type==='done') {
     screen('result')
     visible('batch',!!url)
+    text('finished',d.processed ? 'Your library is ready' : 'No new media restored')
     stats('totals',{Restored:d.processed,Skipped:d.skipped,Duplicates:d.duplicates,
       Merged:d.merged,'Clean copies':d.clean,Size:size(d.bytes)})
     text('summary',folderName ? 'Saved to '+folderName+' with a text report.' :
