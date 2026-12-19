@@ -66,3 +66,15 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  nav{gap:10px}
  body.active .intro{display:none}
 }
+.brand{white-space:nowrap}
+.credit{font:500 11px/1.2 Arial,sans-serif;letter-spacing:0;color:#6a706d;vertical-align:middle}
+@media(max-width:450px){
+ .brand{font-size:16px;gap:4px}
+ .credit{font-size:10px}
+ .quiet{font-size:13px}
+}
+@media(max-width:370px){
+ .quiet .icon{display:none}
+ .brand svg{width:27px}
+ .brand{font-size:15px}
+}
