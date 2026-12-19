@@ -83,3 +83,94 @@ async function scan(inputs) {
   stats.warnings=[...new Set(warnings)]
   send('review',stats)
 }
+
+async function save(root,path,blob) {
+  const names=path.split('/'), file=names.pop()
+  for (const dir of names) root=await root.getDirectoryHandle(dir,{create:true})
+  const digest=await hash(blob)
+  for (let i=0;;i++) {
+    const name=i ? file.replace(/(\.\w+)$/,'_'+String(i).padStart(2,'0')+'$1') : file
+    try {
+      const old=await (await root.getFileHandle(name)).getFile()
+      if (old.size===blob.size && await hash(old)===digest) return false
+    } catch (error) {
+      if (error.name!=='NotFoundError') throw error
+      const handle=await root.getFileHandle(name,{create:true})
+      const writer=await handle.createWritable()
+      await writer.write(blob)
+      await writer.close()
+      return true
+    }
+  }
+}
+
+async function restore({folder,keep}) {
+  const notes=[], used=new Set()
+  const stats={processed:0,duplicates:0,skipped:0,merged:0,bytes:0,clean:0}
+  let zip, size=0, batch=0
+  async function flush(last) {
+    const blob=await zip.close()
+    send('batch',{blob,number:++batch,last})
+    zip=null
+    size=0
+    if (!last) await new Promise(resolve=>{ nextBatch=resolve })
+  }
+  async function write(path,blob,date) {
+    if (folder) return save(folder,path,blob)
+    if (zip && size+blob.size>48*MiB) await flush(false)
+    zip ??= new ZipWriter(new BlobWriter('application/zip'),{level:0})
+    await zip.add(path,new BlobReader(blob),{lastModDate:date,level:0})
+    size+=blob.size
+    return true
+  }
+  for (const [i,item] of plan.entries()) {
+    send('progress',[i+1,plan.length])
+    const {file,date,video,overlay}=item
+    if (item.duplicate) { stats.duplicates++; continue }
+    const skip=why=>{
+      stats.skipped++
+      notes.push((file?.name || 'History entry '+(i+1))+' — '+why)
+    }
+    if (item.reason) { skip(item.reason); continue }
+    const iso=date.toISOString()
+    const base=iso.slice(0,4)+'/'+iso.slice(0,7)+'/'+iso.slice(0,10)+'_'+iso.slice(11,19).replaceAll(':','')
+    const ext=video ? file.name.slice(-4).toLowerCase() : '.jpg'
+    let blob,clean
+    try {
+      const src=await file.read()
+      if (video) blob=await movie(src,date)
+      else {
+        blob=await photo(src,item,overlay && await overlay.read())
+        if (keep && overlay) clean=await photo(src,item)
+      }
+    } catch { skip('Unable to restore this media or overlay. Try the desktop app.'); continue }
+    let path=base+ext
+    for (let n=1;used.has(path);n++) path=base+'_'+String(n).padStart(2,'0')+ext
+    used.add(path)
+    if (clean) {
+      if (await write(path.slice(0,-4)+'_clean.jpg',clean,date)) stats.clean++
+      stats.bytes+=clean.size
+    }
+    if (await write(path,blob,date)) {
+      stats.processed++
+      if (overlay && !video) stats.merged++
+    } else skip('Already restored')
+    stats.bytes+=blob.size
+  }
+  const report=['Memories Rescue',...Object.entries(stats).map(([k,v])=>k+' '+v),
+    folder?'Selected folder':'Memories ZIP downloads','',...notes].join('\n')
+  await write('report.txt',new Blob([report],{type:'text/plain'}),new Date())
+  if (zip) await flush(true)
+  send('done',stats)
+}
+
+onmessage=async ({data})=>{
+  try {
+    if (data.files) await scan(data.files)
+    else if (data.next) nextBatch?.()
+    else await restore(data)
+  } catch(error) {
+    send('error',data.files && error.constructor===Error ? error.message :
+      'Could not finish. Check available storage and folder permissions, or try the desktop app.')
+  }
+}
