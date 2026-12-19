@@ -1,0 +1,16 @@
+{
+  "name": "memories-rescue-web",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@zip.js/zip.js": "2.27.0",
+    "piexifjs": "1.0.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": "true"
+}
