@@ -135,3 +135,72 @@ class App:
         self.status['text'] = 'The text report includes all skipped entries and reasons.'
         self.button('New export', self.home)
         self.button('Get it on your phone', phone, True)
+
+    def start(self, operation, *args):
+        self.busy = True
+        self.stop.clear()
+        self.status['text'] = 'Reading export…' if operation is scan else 'Preparing output…'
+        for control in self.controls:
+            control.configure(state='disabled')
+        self.cancel = self.button('Cancel', self.stop.set)
+        self.bar.configure(value=0, mode='indeterminate')
+        self.bar.start()
+
+        def work():
+            try:
+                result = operation(*args, progress=lambda *p: self.events.put(('progress', p)),
+                                   stop=self.stop.is_set)
+                self.events.put(('scan' if operation is scan else 'done', result))
+            except Cancelled:
+                self.events.put(('cancel', None))
+            except Exception as error:
+                self.events.put(('error', friendly(error)))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def poll(self):
+        latest = None
+        while not self.events.empty():
+            event, result = self.events.get()
+            if event == 'progress':
+                latest = result
+                continue
+            if self.closing:
+                self.root.destroy()
+                return
+            latest = None
+            self.busy = False
+            self.bar.stop()
+            self.bar.configure(mode='determinate', value=0)
+            self.controls.remove(self.cancel)
+            self.cancel.destroy()
+            for control in self.controls:
+                control.configure(state='normal')
+            if event == 'scan':
+                self.review(result)
+            elif event == 'done':
+                self.finished(result)
+            elif event == 'error':
+                self.status['text'] = 'Check the files and try again.'
+                messagebox.showerror('Could not finish', result)
+            else:
+                self.home()
+        if latest:
+            phase, count, total = latest
+            self.bar.stop()
+            self.bar.configure(mode='determinate', maximum=total, value=count)
+            self.status['text'] = f'{phase}    {count:,} / {total:,}'
+        self.root.after(60, self.poll)
+
+    def close(self):
+        if self.busy:
+            self.closing = True
+            self.stop.set()
+        else:
+            self.root.destroy()
+
+
+if __name__ == '__main__':
+    window = TkinterDnD.Tk()
+    App(window)
+    window.mainloop()
