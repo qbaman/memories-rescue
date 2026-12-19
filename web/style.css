@@ -1,0 +1,68 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#153e34;--mint:#e3f2e5;--gold:#ffcf58;color:var(--ink);background:#fbf9f2;font:16px/1.55 system-ui,sans-serif}
+body{margin:auto;width:min(1180px,90%);display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+header,footer,nav,button,.primary,.link,.brand,.privacy,.tag{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;padding:26px 0}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:790}
+button,.primary,.link{justify-content:center;cursor:pointer;min-height:44px;font:inherit;color:inherit;font-weight:630;background:none;border:0;text-decoration:none;padding:6px;position:relative}
+.quiet{border:1px solid #becac1;padding:8px 18px;border-radius:26px;font-size:15px}
+.icon{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+main{flex:1;display:grid;grid-template-columns:1.03fr 1fr;gap:5%;align-items:center;padding:48px 12px 72px}
+.tag{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:790}
+.tag span{background:var(--gold);width:12px;height:12px;border-radius:50%;border:1.5px solid}
+h1,h2,p{margin:0}
+h1{font:normal clamp(46px,5.75vw,78px)/1.05 Georgia,serif;letter-spacing:-.054em;margin:24px 0}
+em{position:relative;white-space:nowrap}
+em:after{content:'';position:absolute;bottom:-.12em;left:1%;right:0;height:.09em;border-radius:60%;background:var(--gold);transform:rotate(-1.5deg)}
+.intro p{max-width:440px;color:#4c6159;font-size:clamp(17px,1.47vw,20px);margin-top:34px}
+.privacy{margin-top:38px;color:#53655e;font-size:14px;gap:14px}
+.privacy strong{color:var(--ink);font-size:15px}
+.privacy svg{width:44px;height:44px;padding:10px;background:var(--mint);border-radius:50%}
+.card{padding:36px 28px;background:#e4f2e7;border-radius:32px;text-align:center;outline:2px dashed #86ad95;outline-offset:-12px;min-width:0}
+.drag{background:#fff1c0;outline-color:var(--ink)}
+.art svg{width:min(310px,86%);margin-bottom:10px}
+h2{font-size:clamp(24px,2vw,30px);letter-spacing:-.04em;line-height:1.25}
+.card p{margin:8px auto 18px;color:#435e53;font-size:15px}
+.primary{background:var(--ink);color:white;border-radius:16px;padding:15px 24px;width:fit-content;min-width:min(250px,100%);margin:22px auto 6px;transition:background .2s}
+.primary:hover{background:#295e4c}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+label:focus-within{outline:3px solid #b07800;outline-offset:2px}
+.link,#zip,#more{font-size:14px;margin:auto;width:fit-content}
+.link:hover,button:not(.primary):hover{text-decoration:underline}
+footer{border-top:1px solid #d9ded4;color:#52625b;font-size:14px;padding:16px 0}
+nav{gap:22px}
+.small,#error:empty{display:none}
+dialog{border:0;border-radius:26px;background:#fffdf6;color:inherit;padding:32px;width:min(90%,480px)}
+dialog::backdrop{background:#122e2885}
+dialog p,li{margin-top:15px}
+progress{width:80%;margin-top:20px;accent-color:var(--ink)}
+#stats,#totals{display:grid;grid-template-columns:repeat(3,1fr);margin:20px auto;gap:8px;font-size:13px}
+.cell{padding:8px 2px;background:#ffffff90;border-radius:12px}
+.cell b{display:block;font-size:19px;letter-spacing:-.04em}
+#clean{display:block;cursor:pointer}
+#keep{width:18px;height:18px;vertical-align:middle;accent-color:var(--ink)}
+#error,#warnings{color:#91361c}
+#review button,#reset,#more{margin:8px auto}
+@media(max-width:850px){
+ body{width:min(92%,540px)}
+ header{padding:17px 0}
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:33px}
+ .quiet{border:0;padding:2px;gap:4px;font-size:14px}
+ main{display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center;padding:18px 0 30px}
+ .tag,.wide{display:none}
+ .small{display:inline}
+ h1{font-size:clamp(39px,11.5vw,58px);margin:0}
+ .intro p{font-size:16px;margin:22px auto 0}
+ .privacy{font-size:12px;justify-content:center;margin-top:18px;text-align:left;gap:8px}
+ .privacy strong{font-size:13px}
+ .privacy svg{width:36px;height:36px;padding:8px}
+ .card{width:100%;padding:24px 20px;outline-offset:-8px;border-radius:24px}
+ .art svg{width:190px;margin:0}
+ .primary{margin-top:15px}
+ .card p{font-size:14px;margin-bottom:10px}
+ footer{justify-content:center;flex-direction:column-reverse;gap:6px;font-size:13px}
+ nav{gap:10px}
+ body.active .intro{display:none}
+}
