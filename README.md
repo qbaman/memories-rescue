@@ -4,6 +4,29 @@ Restore photos and videos from your own official Snapchat My Data export into da
 
 **100% local.** No uploads, accounts, analytics or network calls. The program never signs in to Snapchat or follows download links. It reads the export in place and writes copies only after confirmation. Choose local folders outside cloud sync and network drives. Your photos can include GPS coordinates, and the report can contain filenames and local paths.
 
+## Why use this?
+
+Snapchat capped free Memories storage at 5GB and now charges for more. You can download your data for free, but what Snapchat gives you is a mess:
+
+- A pile of split ZIP files you have to unzip yourself
+- Thousands of files with meaningless timestamp names
+- Every photo shows the download date in your gallery, not the day it was taken — years of memories all appear as "today"
+- Captions and stickers arrive as separate transparent overlay files, so the Snap looks blank or wrong without them
+- Duplicates spread across the split ZIPs
+- No organisation, just one giant dump
+
+Memories Rescue turns that export into a library you can actually keep:
+
+- Drop the ZIPs in and it does the rest
+- Captions merged back onto your photos
+- Real dates restored, so 2021 Snaps sit in 2021 in your gallery
+- Duplicates removed
+- Sorted into year/month folders with clean filenames
+- A report showing exactly what was saved, skipped and deduplicated
+- Plain-English steps to get everything onto your phone
+
+Snapchat gives you your data back in the most useless format possible, probably so paying feels easier. This is the bit that makes the free route actually work: download your export, run this once, keep everything forever. No uploads, no account, no subscription — it all runs locally on your computer.
+
 ## Request your files
 
 1. In Snapchat open Settings → Privacy Controls → My Data.
