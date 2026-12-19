@@ -169,3 +169,58 @@ def scan(inputs, progress=lambda *args: None, stop=lambda: False):
             item.duplicate = identity in seen
             seen.add(identity)
     return Scan(roots, items, warnings)
+
+
+def match(media, rows, overlays, warnings):
+    by_name, by_time = defaultdict(list), defaultdict(list)
+    library = any(flag for _, flag in media)
+    for src, _ in media:
+        name = stem(Path(src.name).name)
+        by_name[name].append(src)
+        date = timestamp(name)
+        if date:
+            by_time[date, src.video].append(src)
+        for uid in re.findall(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}', name):
+            if uid != name:
+                by_name[uid].append(src)
+
+    used, items, assigned = set(), [], {}
+    for row in rows:
+        date = next((timestamp(row[k]) for k in DATES if row.get(k)), None)
+        kind = str(row.get('mediatype', row.get('type', ''))).lower()
+        video = 'video' in kind or 'mp4' in kind
+        candidates = next((by_name[n] for n in references(row) if n in by_name), [])
+        if not candidates and date:
+            possible = by_time[date, video]
+            if len(possible) == 1:
+                candidates = possible
+        src = next((s for s in candidates if id(s) not in used), None)
+        if candidates and not src:
+            src = candidates[0]
+        if src:
+            used.add(id(src))
+            date = date or timestamp(stem(Path(src.name).name))
+            video = src.video
+            assigned[stem(Path(src.name).name)] = (date, gps(row))
+        items.append(Memory(src, date, video, gps(row)))
+
+    for src, inside in media:
+        name = stem(Path(src.name).name)
+        if id(src) in used:
+            continue
+        if library and not inside and name not in assigned:
+            continue
+        date, location = assigned.get(name, (timestamp(name), None))
+        items.append(Memory(src, date, src.video, location))
+
+    for item in items:
+        if not item.source:
+            continue
+        src = item.source
+        options = overlays.get(stem(Path(src.name).name), [])
+        if options:
+            item.overlay = next((o for o in options if o.path.parent == src.path.parent
+                                 and o.path == src.path and Path(o.name).parent == Path(src.name).parent), options[0])
+            if src.video and 'Video overlays are kept separate in the export only.' not in warnings:
+                warnings.append('Video overlays are kept separate in the export only.')
+    return items
