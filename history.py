@@ -27,6 +27,9 @@ def timestamp(value):
         epoch = re.search(r'(?<!\d)(1\d{12}|1\d{9})(?!\d)', text)
         if epoch:
             return timestamp(epoch[1])
+        day = re.match(r'((?:19|20)\d\d)[_-](\d\d)[_-](\d\d)(?:[_-]|$)', text)
+        if day:
+            return datetime(*map(int, day.groups()), tzinfo=UTC)
     except ValueError:
         pass
 

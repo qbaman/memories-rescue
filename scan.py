@@ -162,6 +162,9 @@ def scan(inputs, progress=lambda *args: None, stop=lambda: False):
         if not rows:
             warnings.append('No readable history. Using filename dates where available.')
         items = match(media, rows, overlays, warnings)
+        if any(item.source and item.date and item.date.time() == datetime.min.time()
+               for item in items):
+            warnings.append('Dates without a time use midnight UTC.')
         if not items:
             raise ValueError('No Memories found. Request an export with “Export your Memories” enabled.')
         for i, item in enumerate(items, 1):
@@ -200,7 +203,7 @@ def match(media, rows, overlays, warnings):
         video = 'video' in kind or 'mp4' in kind
         names = list(references(row))
         candidates = next((by_name[n] for n in names if n in by_name), [])
-        if kind:
+        if video or kind in ('photo', 'image', 'jpg', 'jpeg', 'png'):
             candidates = [s for s in candidates if s.video == video]
         if not candidates and date:
             possible = by_time[date, video]

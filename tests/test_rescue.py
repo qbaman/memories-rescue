@@ -96,3 +96,28 @@ class Rescue(unittest.TestCase):
             scan([path])
         with self.assertRaisesRegex(ValueError, 'Choose My Data'):
             scan([self.root / 'other.txt'])
+
+    def test_day_and_identifier(self):
+        folder = self.root / 'memories'
+        folder.mkdir()
+        (folder / '2022-11-04_abcdef-main.jpg').write_bytes(picture())
+        item = scan([folder]).items[0]
+        self.assertEqual(item.date, datetime(2022, 11, 4, tzinfo=UTC))
+
+    def test_bad_image_and_existing_output(self):
+        folder = self.root / 'memories'
+        folder.mkdir()
+        (folder / '20230101_135959.jpg').write_bytes(b'bad')
+        (folder / '20230101_140000.jpg').write_bytes(picture())
+        existing = self.out / '2023/2023-01/2023-01-01_140000.jpg'
+        existing.parent.mkdir(parents=True)
+        existing.write_bytes(b'existing')
+        result = process(scan([folder]), self.out)
+        self.assertEqual(result[0]['skipped'], 1)
+        self.assertEqual(result[0]['processed'], 1)
+        self.assertEqual(existing.read_bytes(), b'existing')
+
+    def test_storage_errors(self):
+        import errno
+        self.assertIn('Disk full', friendly(OSError(errno.ENOSPC, 'write')))
+        self.assertIn('writable', friendly(PermissionError()))
