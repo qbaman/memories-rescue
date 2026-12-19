@@ -10,7 +10,7 @@ def dms(value):
 
 def photo(path, item, overlay=None):
     stamp = item.date.strftime('%Y:%m:%d %H:%M:%S').encode()
-    with Image.open(path) as image:
+    with Image.open(path, formats=('JPEG', 'PNG')) as image:
         if image.format not in ('JPEG', 'PNG') or image.width * image.height > 40_000_000:
             raise ValueError('Unsupported image or over 40 megapixels.')
         image.load()
@@ -20,7 +20,7 @@ def photo(path, item, overlay=None):
             base = ImageOps.exif_transpose(image).convert('RGB')
             orientation = 1
             if overlay:
-                with Image.open(overlay) as layer:
+                with Image.open(overlay, formats=('PNG', 'JPEG')) as layer:
                     if layer.width * layer.height > 40_000_000:
                         raise ValueError('Overlay exceeds 40 megapixels.')
                     mask = layer.convert('RGBA').resize(base.size, Image.Resampling.LANCZOS)

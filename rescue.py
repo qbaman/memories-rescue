@@ -33,6 +33,8 @@ def friendly(error):
 
 
 def output_path(plan, destination):
+    if str(destination).replace(chr(92), '/').startswith('//'):
+        raise ValueError('Choose a local output folder, outside network shares.')
     root = Path(destination).resolve()
     if any(p.is_dir() and root.is_relative_to(p) for p in plan.roots):
         raise ValueError('Choose an output folder outside your extracted export.')

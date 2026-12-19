@@ -6,7 +6,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from zipfile import ZipFile, BadZipFile, ZipInfo
+from zipfile import ZipFile, ZipInfo
 
 from history import DATES, gps, key, records, references, stem, timestamp
 
@@ -113,6 +113,9 @@ class Scan:
 
 
 def scan(inputs, progress=lambda *args: None, stop=lambda: False):
+    inputs = list(inputs)
+    if any(str(p).replace(chr(92), '/').startswith('//') for p in inputs):
+        raise ValueError('Choose a local export, outside network shares.')
     roots = list(dict.fromkeys(Path(p).resolve() for p in inputs))
     media, histories, warnings = [], [], []
     overlays = defaultdict(list)
@@ -122,13 +125,19 @@ def scan(inputs, progress=lambda *args: None, stop=lambda: False):
             path = Path(source.name.lower())
             in_library = any(key(p) in ('memories', 'savedmemories', 'memoriesmedia')
                              for p in path.parts[:-1])
+            if path.name == 'index.html':
+                with reader.open(source) as stream:
+                    recognized |= b'snapchat' in stream.read(65536).lower()
             if key(path.stem) in ('memorieshistory', 'savedmemories', 'memories') and path.suffix in ('.json', '.html', '.htm'):
                 histories.append(source)
             elif path.suffix in ('.jpg', '.jpeg', '.png', '.mp4', '.mov'):
                 if any(key(p) in ('chatmedia', 'chat', 'chathistory', 'stories', 'bitmoji') for p in path.parts[:-1]):
                     continue
                 paired = re.search(r'[-_](main|overlay)$', path.stem)
-                recognized |= bool(in_library or paired)
+                recognized |= bool(in_library or paired or
+                                   (source.member is None and key(source.path.parent.name) == 'memories') or
+                                   (timestamp(path.stem) and any('mydata' in key(p) or 'snapchat' in key(p)
+                                                                  for p in (source.path.stem, path.stem))))
                 if paired and paired[1] == 'overlay':
                     overlays[stem(path.name)].append(source)
                 else:
@@ -186,13 +195,16 @@ def match(media, rows, overlays, warnings):
 
     used, items, assigned = set(), [], {}
     for row in rows:
-        date = next((timestamp(row[k]) for k in DATES if row.get(k)), None)
+        date = next((dt for k in DATES if row.get(k) and (dt := timestamp(row[k]))), None)
         kind = str(row.get('mediatype', row.get('type', ''))).lower()
         video = 'video' in kind or 'mp4' in kind
-        candidates = next((by_name[n] for n in references(row) if n in by_name), [])
+        names = list(references(row))
+        candidates = next((by_name[n] for n in names if n in by_name), [])
+        if kind:
+            candidates = [s for s in candidates if s.video == video]
         if not candidates and date:
             possible = by_time[date, video]
-            if len(possible) == 1:
+            if len(possible) == 1 and id(possible[0]) not in used:
                 candidates = possible
         src = next((s for s in candidates if id(s) not in used), None)
         if candidates and not src:
