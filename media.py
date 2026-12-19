@@ -36,3 +36,44 @@ def photo(path, item, overlay=None):
         base.save(path, format='JPEG', quality=95, subsampling=0, exif=exif)
     else:
         piexif.insert(exif, str(path))
+
+
+def video(path, item):
+    # ISO BMFF timestamps count seconds from 1904. Never move the media data.
+    seconds = int(item.date.timestamp()) + 2082844800
+    invalid = ValueError('Damaged or unsupported MP4/MOV header.')
+    found = set()
+
+    def number(width):
+        data = stream.read(width)
+        if len(data) != width:
+            raise invalid
+        return int.from_bytes(data, 'big')
+
+    def boxes(start, end, depth):
+        while start < end:
+            stream.seek(start)
+            size = number(4)
+            kind = stream.read(4)
+            if size == 1:
+                size = number(8)
+            limit = start + size if size else end
+            pos = stream.tell()
+            if limit < pos or limit > end or pos > end:
+                raise invalid
+            if depth < 3 and kind == (b'moov', b'trak', b'mdia')[depth]:
+                boxes(pos, limit, depth + 1)
+            elif depth and kind == (b'mvhd', b'tkhd', b'mdhd')[depth - 1]:
+                version = number(1)
+                width = 8 if version else 4
+                if version > 1 or pos + 4 + width * 2 > limit or not 0 <= seconds < 2**(8*width):
+                    raise invalid
+                stream.seek(pos + 4)
+                stream.write(seconds.to_bytes(width, 'big') * 2)
+                found.add(kind)
+            start = limit
+
+    with path.open('r+b') as stream:
+        boxes(0, path.stat().st_size, 0)
+    if b'mvhd' not in found:
+        raise invalid
