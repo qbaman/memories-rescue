@@ -1,0 +1,34 @@
+<svg viewBox="0 0 330 198" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ec8678"/><stop offset="1" stop-color="#ffd978"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#75c6b5"/><stop offset="1" stop-color="#20776b"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#193f32" flood-opacity=".18"/></filter>
+ <path id="spark" d="M0 -15 Q1 -1 11 0 Q1 1 0 15 Q-1 1 -11 0 Q-1 -1 0 -15" fill="#ffce52" stroke="#183f35" stroke-width="1.6"/>
+</defs>
+<g filter="url(#shadow)">
+<g transform="translate(61 38) rotate(-14 65 72)">
+ <rect width="130" height="144" rx="4" fill="#fffef9" stroke="#163f35" stroke-width="2"/>
+ <path fill="#97cde2" d="M9 9h112v110H9z"/>
+ <path fill="#ffffed" d="M14 39q5-7 12-6q10-21 22 0q14-1 15 6z"/>
+ <path fill="#498878" d="M9 86L51 42 93 81 121 51V119H9Z"/>
+ <path fill="#f8f4cd" d="M30 64L51 42 68 58 53 54 49 61 44 56Z"/>
+ <path fill="#b9ce61" d="M9 80Q38 59 121 103V119H9Z"/>
+ <path fill="#286658" d="M9 111Q57 85 121 89V119H9Z"/>
+ <path d="M26 90l8-22 8 22h-5l8 11H23l8-11z" fill="#164635"/>
+</g>
+<g transform="translate(139 20) rotate(11 65 78)">
+ <rect width="137" height="154" rx="4" fill="#fffef9" stroke="#163f35" stroke-width="2"/>
+ <path fill="url(#sky)" d="M9 9h119v81H9z"/>
+ <circle cx="75" cy="64" r="23" fill="#fff2ac"/>
+ <path fill="url(#sea)" d="M9 74h119v54H9z"/>
+ <path fill="#235449" d="M9 56Q23 51 37 65L56 75H9ZM128 62L101 74H128Z"/>
+ <path stroke="#fdeb9e" stroke-width="2.8" stroke-linecap="round" d="M59 77h31M71 82h13M64 87h12M78 92h10M72 99h7M62 107h12"/>
+ <path d="M105 93v-15l-10 15h15l-4-11" fill="#fff9da"/><path d="M92 95h20l-4 4H97Z" fill="#173e34"/>
+ <path fill="#133e37" d="M9 120Q32 100 56 117L87 128H9Z"/>
+ <path d="M25 116Q50 73 36 43" stroke="#143e36" fill="none" stroke-width="5"/>
+ <path fill="#143e36" d="M36 46Q14 42 11 63Q24 51 36 49Q17 58 27 78Q28 59 39 50Q57 58 60 69Q61 50 42 46Q56 40 72 48Q59 30 40 43Q44 23 55 19Q36 18 35 42Q23 23 12 33Q24 34 36 46Z"/>
+ <path d="M78 34q6-2 9 3q1-6 7-7m6 11q4-2 7 1q1-4 5-5" stroke="#263d36" fill="none" stroke-width="1.8"/>
+</g></g>
+<use href="#spark" x="39" y="43"/><use href="#spark" transform="translate(64 21) scale(.55)"/><use href="#spark" x="290" y="133"/>
+<path d="M263 20l6-11m5 19 13-7m-10 18 12 1" stroke="#193f35" stroke-width="3" stroke-linecap="round"/>
+</svg>
