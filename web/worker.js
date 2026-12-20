@@ -1,4 +1,5 @@
 import {BlobReader,BlobWriter,ZipReader,ZipWriter,configure} from '@zip.js/zip.js/index-native.js'
+import {select,describe} from './selection.js'
 import {match,rowsOf,table} from './history.js'
 import {photo,movie} from './media.js'
 
@@ -58,7 +59,8 @@ async function scan(inputs) {
   for (const [i,item] of plan.entries()) {
     send('progress',[i+1,plan.length])
     stats[item.video?'videos':'photos']++
-    if (item.date) dates.push(item.date.toISOString().slice(0,10))
+    item.day=item.date?.toISOString().slice(0,10)
+    if (item.day) dates.push(item.day)
     if (!item.file) { stats.missing++; item.reason='Missing media'; continue }
     if (!item.date) stats.undated++
     if (item.overlay) stats.overlays++
@@ -75,21 +77,27 @@ async function scan(inputs) {
     }
     if (item.reason) continue
     const id = item.file.hash+'-'+(item.overlay?.hash || '')
-    if (seen.has(id)) { stats.duplicates++; item.duplicate=true }
+    item.identity=id
+    if (seen.has(id)) stats.duplicates++
     else seen.add(id)
-    if (!item.date) item.reason='No reliable date'
   }
+  stats.first=dates[0] || ''
+  stats.last=dates.at(-1) || ''
+  stats.years=[...new Set(dates.map(d=>d.slice(0,4)))].reverse()
   stats.range = dates.length ? dates[0]+' – '+dates.at(-1) : 'Unknown'
   stats.warnings=[...new Set(warnings)]
   send('review',stats)
 }
 
-async function save(root,path,blob) {
+async function save(root,path,blob,reserved) {
   const names=path.split('/'), file=names.pop()
   for (const dir of names) root=await root.getDirectoryHandle(dir,{create:true})
   const digest=await hash(blob)
   for (let i=0;;i++) {
     const name=i ? file.replace(/(\.\w+)$/,'_'+String(i).padStart(2,'0')+'$1') : file
+    const full=names.concat(name).join('/')
+    if (reserved.has(full)) continue
+    reserved.add(full)
     try {
       const old=await (await root.getFileHandle(name)).getFile()
       if (old.size===blob.size && await hash(old)===digest) return false
@@ -104,8 +112,9 @@ async function save(root,path,blob) {
   }
 }
 
-async function restore({folder,keep}) {
-  const notes=[], used=new Set()
+async function restore({folder,options}) {
+  const {counts,reasons}=select(plan,options)
+  const notes=[], used=new Set(), reserved=new Set()
   const stats={processed:0,duplicates:0,skipped:0,merged:0,bytes:0,clean:0}
   let zip, size=0, batch=0
   async function flush(last) {
@@ -116,32 +125,35 @@ async function restore({folder,keep}) {
     if (!last) await new Promise(resolve=>{ nextBatch=resolve })
   }
   async function write(path,blob,date) {
-    if (folder) return save(folder,path,blob)
+    if (folder) return save(folder,path,blob,reserved)
     if (zip && size+blob.size>48*MiB) await flush(false)
     zip ??= new ZipWriter(new BlobWriter('application/zip'),{level:0})
-    await zip.add(path,new BlobReader(blob),{lastModDate:date,level:0})
+    await zip.add(path,new BlobReader(blob),date ? {lastModDate:date,level:0} : {level:0})
     size+=blob.size
     return true
   }
   for (const [i,item] of plan.entries()) {
     send('progress',[i+1,plan.length])
-    const {file,date,video,overlay}=item
-    if (item.duplicate) { stats.duplicates++; continue }
+    const {file,date,video}=item
+    const overlay=!video && options.captions!=='clean' ? item.overlay : null
+    if (reasons[i]==='duplicates') { stats.duplicates++; continue }
     const skip=why=>{
       stats.skipped++
       notes.push((file?.name || 'History entry '+(i+1))+' — '+why)
     }
     if (item.reason) { skip(item.reason); continue }
-    const iso=date.toISOString()
-    const base=iso.slice(0,4)+'/'+iso.slice(0,7)+'/'+iso.slice(0,10)+'_'+iso.slice(11,19).replaceAll(':','')
+    if (reasons[i]==='undated') { skip('No reliable date'); continue }
+    if (reasons[i]) { stats.skipped++; continue }
+    const iso=date?.toISOString()
+    const base=!date ? 'Undated/memory_'+String(i+1).padStart(6,'0') : iso.slice(0,4)+'/'+iso.slice(0,7)+'/'+iso.slice(0,10)+'_'+iso.slice(11,19).replaceAll(':','')
     const ext=video ? file.name.slice(-4).toLowerCase() : '.jpg'
     let blob,clean
     try {
       const src=await file.read()
-      if (video) blob=await movie(src,date)
+      if (video) blob=date ? await movie(src,date) : src
       else {
         blob=await photo(src,item,overlay && await overlay.read())
-        if (keep && overlay) clean=await photo(src,item)
+        if (options.captions==='both' && overlay) clean=await photo(src,item)
       }
     } catch { skip('Unable to restore this media or overlay. Try the desktop app.'); continue }
     let path=base+ext
@@ -158,7 +170,7 @@ async function restore({folder,keep}) {
     stats.bytes+=blob.size
   }
   const report=['Memories Rescue',...Object.entries(stats).map(([k,v])=>k+' '+v),
-    folder?'Selected folder':'Memories ZIP downloads','',...notes].join('\n')
+    folder?'Selected folder':'Memories ZIP downloads','',...describe(options,counts),'',...notes].join('\n')
   await write('report.txt',new Blob([report],{type:'text/plain'}),new Date())
   if (zip) await flush(true)
   send('done',stats)
@@ -167,6 +179,7 @@ async function restore({folder,keep}) {
 onmessage=async ({data})=>{
   try {
     if (data.files) await scan(data.files)
+    else if (data.preview) send('selection',{id:data.id,...select(plan,data.preview).counts})
     else if (data.next) nextBatch?.()
     else await restore(data)
   } catch(error) {

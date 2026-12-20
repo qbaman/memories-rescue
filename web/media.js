@@ -36,8 +36,12 @@ export async function photo(blob,item,overlay) {
   if (!render) {
     try { orientation = exif.load(jpg)['0th'][274] || 1 } catch {}
   }
-  const stamp = item.date.toISOString().slice(0,19).replaceAll('-',':').replace('T',' ')
-  const data = {'0th':{274:orientation,306:stamp},Exif:{36867:stamp,36868:stamp}}
+  const data = {'0th':{274:orientation}}
+  if (item.date) {
+    const stamp = item.date.toISOString().slice(0,19).replaceAll('-',':').replace('T',' ')
+    data['0th'][306]=stamp
+    data.Exif={36867:stamp,36868:stamp}
+  }
   if (item.gps) {
     const [lat,lon] = item.gps
     data.GPS = {1:lat<0?'S':'N',2:degrees(lat),3:lon<0?'W':'E',4:degrees(lon)}
