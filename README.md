@@ -45,9 +45,21 @@ Loading a hosted copy requires a connection. After loading, the web app makes no
 
 Use a current browser with native deflate streams, Web Crypto and worker canvas support. Web processing handles one Memory at a time, with a 128 MiB per-file limit and a 32 MiB limit per history. Large images and movies may exceed a phone’s memory before reaching these limits. For very large exports use the Windows app. The browser uses the dates embedded in media and ZIP entries. The desktop instructions about .rescue.sqlite, file times and the 64 MiB history limit apply only to Windows.
 
+### Restore options on web and Windows
+
+Review shows the whole export. Check any missing files or gaps in numbered ZIPs before you continue. A missing part may be undetectable without a history or a gap in the numbers. Select every part together.
+
+- **Photo captions** defaults to With captions. Clean photos only leaves off the overlay. Both saves one extra photo ending in `_clean.jpg` beside each merged photo. Photos without overlays are saved once. Video captions cannot be merged yet.
+- **Media type** starts with photos and videos. Choose either to restore just that type.
+- **Date range** starts at All time. Pick a year or choose From and To, including both days in UTC. On Windows enter YYYY-MM-DD. Out-of-range dates are limited to the export. Reverse dates or an empty selection prevent restore.
+- **Keep duplicates** is off by default. Within your selection the earliest matching copy wins. Enable this to save all occurrences with separate names.
+- **Include undated items** is off by default. When enabled, available files without a reliable date go in `Undated/` regardless of date range. No capture date is added. A ZIP or filesystem may still display a file creation or modification time.
+
+The estimate counts output photos (including extra clean copies) and videos. It uses source sizes, so merging, conversion, metadata and ZIP overhead can change the final size. Each exclusion is counted once, checking unavailable files first, then type, date range, duplicates and undated items. The report records the choices and exclusions. Restored totals count Memories with extra clean files listed separately. Existing files on resume and unreadable files can reduce the number newly written.
+
 ### Web development
 
-From the web folder run `npm ci` then `npm run build` to regenerate index.html. Only development requires Node and package installation. Serve the web folder locally with `python -m http.server 3000 --bind 127.0.0.1`. For browser tests install the Python requirements and Playwright 1.62.0 in a test environment, install Chromium and WebKit with Playwright and run `python -m tests.browser` from the repository root while the server is running.
+From the web folder run `npm ci` then `npm run build` to regenerate index.html. Only development requires Node and package installation. Serve the web folder locally with `python -m http.server 3000 --bind 127.0.0.1`. For browser tests install the Python requirements and Playwright 1.62.0 in a test environment, install Chromium and WebKit with Playwright and run `python -m tests.browser` from the repository root while the server is running. Run `python -m tests.restore_options` for the ZIP and folder selection checks.
 
 ## Run on Windows
 
@@ -64,7 +76,7 @@ The launcher creates a private .venv folder and installs the pinned packages fro
 ## Restore
 
 1. Drop all the export ZIPs together or choose a folder containing the extracted parts. Use the original independent ZIPs as downloaded.
-2. Wait for the scan to read each file. Check the date range, missing entries and duplicates. If parts are missing, start over with the full set. Choose whether to keep clean copies of captioned photos.
+2. Wait for the scan to read each file. Check the date range, missing entries and duplicates. If parts are missing, start over with the full set. Review the restore options and estimated file counts.
 3. Choose a separate, preferably empty output folder. Allow space for the library, optional clean copies and the largest working file and overlay. Confirm to start.
 4. Check report.txt and a few photos and videos. Later runs get numbered reports. Files look like `2023/2023-06/2023-06-14_153022.jpg`. Files in the same second get numbered suffixes.
 5. Cancel if necessary. Run again with the same inputs and output folder to resume. Leave .rescue.sqlite and restored files in place. The scan repeats to check hashes. Resume checks the saved filename and size. Moving files, changing history or removing the database can lead to extra copies. Use one window per destination.
@@ -79,10 +91,10 @@ Transfer full files to preserve metadata. Check the date taken view. Some galler
 ## Limits
 
 - The reader prefers Memories JSON, then common HTML tables. It matches filenames, IDs and unique timestamps. It cannot fetch missing media. Without history, use the original Memories folder or a recognizable export layout. Ambiguous matches may appear as missing alongside a separate file. Check the report. A single history file is limited to 64 MiB.
-- Dates use UTC. Filename dates are a fallback. A date with no time uses midnight. Entries without a usable date are skipped. No download date is substituted.
+- Dates use UTC. Filename dates are a fallback. A date with no time uses midnight. Entries without a usable date are skipped by default. No download date is substituted.
 - JPEG and PNG photos become JPEG. Transparent photo overlays are scaled to the oriented image. Conversion and merging recompress pixels. Other original EXIF fields may be discarded. GPS comes from the history. Images over 40 megapixels are skipped.
 - MP4 and MOV copies get movie, track and media header timestamps without re-encoding. Other embedded tags may disagree. Video overlays remain in the export. Playback depends on the phone’s codec support.
-- SHA-256 comparisons keep the earliest dated copy of identical media with the same overlay. Different overlays remain distinct. Clean copies are counted separately. Output bytes include completed files reused on resume.
+- SHA-256 comparisons keep the earliest selected dated copy of identical media with the same overlay. Different overlays remain distinct. Clean copies are counted separately. Output bytes include completed files reused on resume.
 - Use ordinary independent ZIPs or an extracted folder. Encrypted or spanned archives are unsupported. Cancellation waits for the current processing step. A forced exit can leave a temporary working folder. A full disk may prevent saving the report.
 
 ## Tests
