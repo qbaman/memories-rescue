@@ -74,11 +74,11 @@ em:after{content:'';position:absolute;bottom:-.12em;left:1%;right:0;height:.09em
 .art svg{width:min(310px,86%);margin-bottom:10px}
 @media (prefers-reduced-motion: no-preference) {
   @keyframes print-float {
-    0%,100% { transform:translateY(0) }
-    50% { transform:translateY(-5px) }
+    0%,100% { transform:translateY(1px) }
+    50% { transform:translateY(-7px) }
   }
-  body:not(.active) #start .art .print-back { animation:print-float 7s ease-in-out infinite }
-  body:not(.active) #start .art .print-front { animation:print-float 7s ease-in-out -1.6s infinite }
+  body:not(.active) #start .art .print-back { animation:print-float 6s ease-in-out infinite }
+  body:not(.active) #start .art .print-front { animation:print-float 6s ease-in-out -1.6s infinite }
 }
 h2{font-size:clamp(24px,2vw,30px);letter-spacing:-.04em;line-height:1.25}
 .card p{margin:8px auto 18px;color:var(--text);font-size:15px}
