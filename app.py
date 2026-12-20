@@ -182,18 +182,22 @@ class App:
             except ValueError:
                 self.status['text'] = 'Enter both dates as YYYY-MM-DD.'
                 return
-            if (start, end) != self.bounds:
-                self.fields['Date range · UTC'].set('Custom')
-            else:
-                self.fields['Date range · UTC'].set('All time')
+            preset = 'All time' if (start, end) == self.bounds else 'Custom'
+            if start == max(self.bounds[0], date(start.year, 1, 1)) and end == min(
+                    self.bounds[1], date(start.year, 12, 31)) and preset != 'All time':
+                preset = str(start.year)
+            self.fields['Date range · UTC'].set(preset)
             if not self.bounds[0] <= start <= end <= self.bounds[1]:
                 self.status['text'] = 'Choose dates within the export. From must be on or before To.'
                 return
         self.options = Options(f['Photo captions'], f['Media type'], start, end,
                                f['Keep duplicates'], f['Include undated items'])
         _, c = select(self.plan, self.options)
+        photos = 'photo' if c['photos'] == 1 else 'photos'
+        videos = 'video' if c['videos'] == 1 else 'videos'
+        clean = f" ({c['clean']} extra clean)" if c['clean'] else ''
         self.status['text'] = (
-            f"{c['photos']} photos ({c['clean']} extra clean) · {c['videos']} videos · about {c['bytes']:,} bytes\n"
+            f"{c['photos']} {photos}{clean} · {c['videos']} {videos} · about {c['bytes']:,} bytes\n"
             f"Excluded by type {c['media']} · dates {c['date']} · undated {c['undated']} · "
             f"duplicates {c['duplicates']} · missing {c['missing']}")
         if c['photos'] + c['videos']:
