@@ -84,7 +84,8 @@ async function scan(inputs) {
   // Some exports contain no history. Look for gaps in numbered ZIP parts too.
   const parts=inputs.map(f=>f.name.match(/(?:part[ _-]*|[-_])(\d{1,4})\.zip$/i)?.[1])
   const numbers=parts.filter(Boolean).map(Number).sort((a,b)=>a-b)
-  stats.incomplete=numbers.length>1 && numbers.some((n,i)=>i && n>numbers[i-1]+1)
+  const numbered=inputs.some(f=>/part[ _-]*\d{1,4}\.zip$/i.test(f.name))
+  stats.incomplete=(numbered && numbers[0]>1) || numbers.some((n,i)=>i && n>numbers[i-1]+1)
   stats.first=dates[0] || ''
   stats.last=dates.at(-1) || ''
   stats.years=[...new Set(dates.map(d=>d.slice(0,4)))].reverse()
@@ -101,16 +102,19 @@ async function save(root,path,blob,reserved) {
     const name=i ? file.replace(/(\.\w+)$/,'_'+String(i).padStart(2,'0')+'$1') : file
     const full=names.concat(name).join('/')
     if (reserved.has(full)) continue
-    reserved.add(full)
     try {
       const old=await (await root.getFileHandle(name)).getFile()
-      if (old.size===blob.size && await hash(old)===digest) return false
+      if (old.size===blob.size && await hash(old)===digest) {
+        reserved.add(full)
+        return false
+      }
     } catch (error) {
       if (error.name!=='NotFoundError') throw error
       const handle=await root.getFileHandle(name,{create:true})
       const writer=await handle.createWritable()
       await writer.write(blob)
       await writer.close()
+      reserved.add(full)
       return true
     }
   }

@@ -192,7 +192,7 @@ body.active .faq{display:none}
 .toggles input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .estimate{border-top:1px solid var(--soft);padding:16px 0 8px}
 #selected{font-size:18px;letter-spacing:-.025em}
-#review button.primary{width:100%}
+#review button.primary{width:100%;transition:none}
 #review .zip-note{text-align:center}
 @media(max-width:850px){
   .reviewing main{padding:16px 0}

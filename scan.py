@@ -105,7 +105,8 @@ class Scan:
     def incomplete(self):
         parts = sorted(int(match[1]) for path in self.roots
                        if (match := re.search(r'(?:part[ _-]*|[-_])(\d{1,4})\.zip$', path.name, re.I)))
-        return any(b > a + 1 for a, b in zip(parts, parts[1:]))
+        numbered = any(re.search(r'part[ _-]*\d{1,4}\.zip$', path.name, re.I) for path in self.roots)
+        return bool(parts and numbered and parts[0] > 1) or any(b > a + 1 for a, b in zip(parts, parts[1:]))
 
     def summary(self):
         dates = [m.date.date() for m in self.items if m.date]

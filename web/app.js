@@ -88,8 +88,9 @@ function preview() {
   enableRestore(false)
   selection=null
   const from=el('from'),to=el('to')
-  const invalid=!from.disabled && (!from.value || !to.value || from.value>to.value)
-  text('dateError',invalid?'Choose both dates. From must be on or before To.':'')
+  const invalid=!from.disabled && (!from.value || !to.value || from.value>to.value ||
+    !from.validity.valid || !to.validity.valid)
+  text('dateError',invalid?'Use dates within the export. From must be on or before To.':'')
   for (const field of [from,to]) field.setAttribute('aria-invalid',String(invalid))
   if (invalid) {
     text('selected','Check the date range')
@@ -121,12 +122,6 @@ el('options').oninput=event=>{
   const target=event.target
   if (target.type==='date') {
     el('preset').value='custom'
-    // Allow keyboard entry of a partial year before clamping on change.
-    if (target.validity.rangeOverflow || target.validity.rangeUnderflow) {
-      enableRestore(false)
-      requestId++
-      return
-    }
   }
   if (target.id!=='preset') preview()
 }
