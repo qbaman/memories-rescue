@@ -72,6 +72,14 @@ em:after{content:'';position:absolute;bottom:-.12em;left:1%;right:0;height:.09em
 .card{padding:36px 28px;background:var(--panel);border-radius:32px;text-align:center;outline:2px dashed var(--line);outline-offset:-12px;min-width:0}
 .drag{background:var(--soft);outline-color:var(--ink)}
 .art svg{width:min(310px,86%);margin-bottom:10px}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes print-float {
+    0%,100% { transform:translateY(0) }
+    50% { transform:translateY(-5px) }
+  }
+  body:not(.active) #start .art .print-back { animation:print-float 7s ease-in-out infinite }
+  body:not(.active) #start .art .print-front { animation:print-float 7s ease-in-out -1.6s infinite }
+}
 h2{font-size:clamp(24px,2vw,30px);letter-spacing:-.04em;line-height:1.25}
 .card p{margin:8px auto 18px;color:var(--text);font-size:15px}
 .primary{background:var(--ink);color:var(--paper);border-radius:16px;padding:15px 24px;width:fit-content;min-width:min(250px,100%);margin:22px auto 6px;transition:background .2s}
@@ -198,6 +206,7 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  <path id="spark" d="M0 -15 Q1 -1 11 0 Q1 1 0 15 Q-1 1 -11 0 Q-1 -1 0 -15" fill="#ffce52" stroke="#183f35" stroke-width="1.6"/>
 </defs>
 <g filter="url(#shadow)">
+<g class="print-back">
 <g transform="translate(61 38) rotate(-14 65 72)">
  <rect width="130" height="144" rx="4" fill="#fffef9" stroke="#163f35" stroke-width="2"/>
  <path fill="#97cde2" d="M9 9h112v110H9z"/>
@@ -208,6 +217,8 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  <path fill="#286658" d="M9 111Q57 85 121 89V119H9Z"/>
  <path d="M26 90l8-22 8 22h-5l8 11H23l8-11z" fill="#164635"/>
 </g>
+</g>
+<g class="print-front">
 <g transform="translate(139 20) rotate(11 65 78)">
  <rect width="137" height="154" rx="4" fill="#fffef9" stroke="#163f35" stroke-width="2"/>
  <path fill="url(#sky)" d="M9 9h119v81H9z"/>
@@ -220,7 +231,9 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  <path d="M25 116Q50 73 36 43" stroke="#143e36" fill="none" stroke-width="5"/>
  <path fill="#143e36" d="M36 46Q14 42 11 63Q24 51 36 49Q17 58 27 78Q28 59 39 50Q57 58 60 69Q61 50 42 46Q56 40 72 48Q59 30 40 43Q44 23 55 19Q36 18 35 42Q23 23 12 33Q24 34 36 46Z"/>
  <path d="M78 34q6-2 9 3q1-6 7-7m6 11q4-2 7 1q1-4 5-5" stroke="#263d36" fill="none" stroke-width="1.8"/>
-</g></g>
+</g>
+</g>
+</g>
 <use href="#spark" x="39" y="43"/><use href="#spark" transform="translate(64 21) scale(.55)"/><use href="#spark" x="290" y="133"/>
 <path d="M263 20l6-11m5 19 13-7m-10 18 12 1" stroke="#193f35" stroke-width="3" stroke-linecap="round"/>
 </svg>
