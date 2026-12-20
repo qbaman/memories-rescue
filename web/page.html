@@ -5,6 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Memories Rescue · Restore your Snapchat export</title>
 <link rel="icon" href="data:,">
+<meta name="theme-color" content="#000000">
+<script>/*THEME*/</script>
 <style>/*STYLE*/</style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -14,8 +16,14 @@
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .3-1 2m0 3h.01"/></symbol>
 </defs></svg>
 <header>
-<div class="brand"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="6" y="8" width="30" height="32" rx="6" fill="#ffc953" transform="rotate(-13 20 24)"/><g transform="rotate(8 28 24)"><rect x="13" y="6" width="30" height="35" rx="6" fill="#fffdf7"/><circle cx="23" cy="16" r="3.5" fill="#ffc953" stroke="none"/><path d="M14 30l8-7 5 4 7-8 8 9v4H14Z" fill="currentColor" stroke-linejoin="round"/></g></svg><span>Memories Rescue <small class="credit">by aman</small></span></div>
-<button class="quiet" data-guide="helpBox"><svg class="icon"><use href="#help"/></svg>Export help</button>
+<div class="brand"><a class="home" href="https://qbaman.xyz/"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="6" y="8" width="30" height="32" rx="6" fill="#ffc953" transform="rotate(-13 20 24)"/><g transform="rotate(8 28 24)"><rect x="13" y="6" width="30" height="35" rx="6" fill="#fffdf7"/><circle cx="23" cy="16" r="3.5" fill="#ffc953" stroke="none"/><path d="M14 30l8-7 5 4 7-8 8 9v4H14Z" fill="currentColor" stroke-linejoin="round"/></g></svg>Memories Rescue</a><a class="credit" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">by aman</a></div>
+<button class="quiet" aria-label="Export help" data-guide="helpBox"><svg class="icon"><use href="#help"/></svg>Export help</button>
+<button type="button" id="themeBtn" aria-label="Switch theme">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+    <path class="moon" d="M21 13a9 9 0 0 1-10-10 9.2 9.2 0 1 0 10 10Z"/>
+  </svg>
+</button>
 </header>
 <main>
 <section class="intro">
@@ -48,7 +56,13 @@
 <button class="link" id="reset" hidden>Start over</button>
 </section>
 </main>
-<footer><span>Memories Rescue &nbsp; / &nbsp; v0.1</span><nav><button data-guide="about">How it works</button><button data-guide="phone">Get it on your phone</button></nav></footer>
+<footer>
+<div class="signature">
+  <a href="https://qbaman.xyz/">Memories Rescue</a> /
+  <a href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">v0.1</a> /
+  <a class="credit" href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">by aman</a> /
+  <a href="https://github.com/qbaman/memories-rescue" target="_blank" rel="noopener noreferrer">view on github</a>
+</div><nav><button data-guide="about">How it works</button><button data-guide="phone">Get it on your phone</button></nav></footer>
 <dialog id="helpBox"><h2>Request your export</h2>
 <ol><li>In Snapchat open Settings → Privacy Controls → My Data.</li><li>Turn on <b>Export your Memories</b> and choose <b>Request Only Memories</b>.</li><li>Choose All Time, include JSON if offered, and submit.</li><li>Download every ZIP part before the link expires. In Safari, look in Files → Downloads.</li></ol>
 <p>Choose the files together. A list of links alone won’t contain your photos or videos.</p></dialog>

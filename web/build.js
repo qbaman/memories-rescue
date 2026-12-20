@@ -11,6 +11,7 @@ const app=await bundle('app.js',{WORKER_SOURCE:JSON.stringify(worker)})
 const licenses=['@zip.js/zip.js/LICENSE','piexifjs/LICENSE.txt']
   .map(path=>read('node_modules/'+path)).join('\n')
 const html=read('page.html')
+  .replace('/*THEME*/',()=>read('theme.js'))
   .replace('/*STYLE*/',()=>read('style.css'))
   .replace('<!--ART-->',()=>read('postcards.svg'))
   .replace('/*SCRIPT*/',()=>app)
