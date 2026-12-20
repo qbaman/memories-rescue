@@ -106,3 +106,10 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  .quiet,#themeBtn{width:38px;height:38px;min-height:38px}
  .signature{gap:2px 4px}
 }
+/* The print inside the logo stays white in both modes. */
+.home svg{color:#111}
+@media(max-width:340px){
+ .brand{letter-spacing:-.7px;font-size:14px}
+ .brand svg{width:22px}
+ .quiet,#themeBtn{width:35px;height:35px;min-height:35px}
+}
