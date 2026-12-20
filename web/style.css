@@ -48,8 +48,6 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
 #stats,#totals{display:grid;grid-template-columns:repeat(3,1fr);margin:20px auto;gap:8px;font-size:13px}
 .cell{padding:8px 2px;background:var(--soft);border-radius:12px}
 .cell b{display:block;font-size:19px;letter-spacing:-.04em}
-#clean{display:block;cursor:pointer}
-#keep{width:18px;height:18px;vertical-align:middle;accent-color:var(--ink)}
 #error,#warnings{color:var(--ink)}
 #review button,#reset,#more{margin:8px auto}
 @media(max-width:850px){
@@ -160,4 +158,53 @@ body.active .faq{display:none}
   .faq h2{font-size:30px;margin:0 0 12px}
   .faq summary{padding:16px 0}
   .faq p{font-size:15px;padding-right:0}
+}
+
+/* Review the whole export alongside the files selected for restore. */
+.reviewing main{display:block;padding:32px 0;max-width:1060px;width:100%;margin:auto}
+.reviewing .intro{display:none}
+.reviewing .card{padding:0;outline:none;background:transparent;text-align:left}
+#review{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);gap:5%;align-items:start}
+#reviewTitle{font:normal clamp(36px,4vw,54px)/1.1 Georgia,serif;letter-spacing:-.045em;outline:none}
+#stats{text-align:center;margin:24px 0}
+#stats .cell{background:var(--panel);padding:14px 0;color:var(--text)}
+#stats b{font-size:24px;color:var(--ink)}
+#missingParts{padding:4px 16px;border-left:3px solid var(--ink);margin:22px 0}
+#missingParts p{margin:4px 0}
+#warnings:empty,#dateError:empty{display:none}
+.restore-panel{padding:24px 28px 14px;border-radius:24px;background:var(--panel);border:1px solid var(--soft)}
+#optionsTitle{font-size:23px;letter-spacing:-.04em;margin:0 0 14px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#options label{font-size:14px;font-weight:600;cursor:pointer}
+#options label:focus-within{outline:none}
+#options select,#dates input{display:block;min-width:0;width:100%;margin-top:5px;height:44px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:0 8px;font:400 16px system-ui,sans-serif}
+#options :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#review :disabled{opacity:.55;cursor:default}
+#review p:is(#captionNote,#excluded,.privacy-note,.zip-note){font-size:13px;color:var(--muted);margin:6px 0}
+.dates-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--soft);margin:16px 0 8px;padding-top:12px}
+#options #preset{width:auto;max-width:55%;font-size:14px;margin:0;height:36px}
+#dates label{font-weight:400;color:var(--text)}
+#dateError{font-weight:600;color:var(--ink)}
+.toggles{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:40px}
+.toggles input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.estimate{border-top:1px solid var(--soft);padding:16px 0 8px}
+#selected{font-size:18px;letter-spacing:-.025em}
+#review button.primary{width:100%}
+#review .zip-note{text-align:center}
+@media(max-width:850px){
+  .reviewing main{padding:16px 0}
+  #review{grid-template-columns:minmax(0,1fr);gap:18px}
+  #stats{margin:14px 0}
+  #stats .cell{padding:6px 0}
+  #stats b{font-size:20px}
+  #missingParts{margin:14px 0}
+  .restore-panel{padding:16px}
+  .choices{gap:10px}
+}
+@media(max-width:480px){
+  .choices{grid-template-columns:minmax(0,1fr)}
+  #review button.primary{padding:12px}
 }

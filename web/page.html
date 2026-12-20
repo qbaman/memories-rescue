@@ -42,13 +42,56 @@
 </div>
 <div id="work" hidden><h2 id="phase"></h2><progress id="bar"></progress><p id="count" role="status"></p></div>
 <div id="review" hidden>
-<h2>Review your export</h2>
-<div id="stats"></div>
-<p id="range"></p><p id="warnings"></p>
-<label id="clean"><input type="checkbox" id="keep"> Also keep photos without overlays</label>
-<p>Photos include GPS where available. No network calls during processing. ZIP downloads are split into batches for large exports.</p>
-<button class="primary" id="direct">Choose output folder &amp; restore</button>
-<button id="zip">Restore to ZIP</button>
+  <section class="overview">
+    <h2 tabindex="-1" id="reviewTitle">Review your export</h2>
+    <p id="range"></p>
+    <div id="stats"></div>
+    <aside id="missingParts" role="alert" hidden>
+      <strong>Check for missing ZIP parts</strong>
+      <p id="missingText"></p>
+    </aside>
+    <p id="warnings"></p>
+    <p class="privacy-note">Everything stays on this device. Photos include GPS where available.</p>
+  </section>
+  <section class="restore-panel" aria-labelledby="optionsTitle">
+    <h3 id="optionsTitle">Restore options</h3>
+    <form id="options">
+      <div class="choices">
+        <label>Photo captions
+          <select id="captions" aria-describedby="captionNote">
+            <option value="merged">With captions</option>
+            <option value="clean">Clean photos only</option>
+            <option value="both">Both</option>
+          </select>
+        </label>
+        <label>Media type
+          <select id="media">
+            <option value="all">Photos + videos</option>
+            <option value="photos">Photos only</option>
+            <option value="videos">Videos only</option>
+          </select>
+        </label>
+      </div>
+      <p id="captionNote">Video captions can’t be merged yet.</p>
+      <div class="dates-head"><label for="preset">Date range · UTC</label><select id="preset"></select></div>
+      <div class="choices" id="dates">
+        <label>From<input type="date" id="from" aria-describedby="dateError"></label>
+        <label>To<input type="date" id="to" aria-describedby="dateError"></label>
+      </div>
+      <p id="dateError" role="alert"></p>
+      <div class="toggles">
+        <label><input type="checkbox" id="duplicates">Keep duplicates</label>
+        <label><input type="checkbox" id="undated">Include undated items</label>
+      </div>
+    </form>
+    <div class="estimate" aria-live="polite" aria-atomic="true">
+      <strong id="selected"></strong>
+      <p id="excluded"></p>
+    </div>
+    <button class="primary" id="direct">Choose output folder &amp; restore</button>
+    <button id="zip">Restore to ZIP</button>
+    <p class="zip-note">Large ZIP downloads are split into batches.</p>
+  </section>
 </div>
 <div id="result" hidden><h2 id="finished">Your library is ready</h2><div id="totals"></div><p id="summary"></p></div>
 <div id="batch" hidden><p id="batchNote">Save this part before preparing the next one. Keep this tab open until you have all the downloads.</p><a id="download" class="primary"></a><button id="more">Prepare next ZIP →</button></div>

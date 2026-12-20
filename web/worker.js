@@ -81,6 +81,10 @@ async function scan(inputs) {
     if (seen.has(id)) stats.duplicates++
     else seen.add(id)
   }
+  // Some exports contain no history. Look for gaps in numbered ZIP parts too.
+  const parts=inputs.map(f=>f.name.match(/(?:part[ _-]*|[-_])(\d{1,4})\.zip$/i)?.[1])
+  const numbers=parts.filter(Boolean).map(Number).sort((a,b)=>a-b)
+  stats.incomplete=numbers.length>1 && numbers.some((n,i)=>i && n>numbers[i-1]+1)
   stats.first=dates[0] || ''
   stats.last=dates.at(-1) || ''
   stats.years=[...new Set(dates.map(d=>d.slice(0,4)))].reverse()
