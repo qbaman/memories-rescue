@@ -121,3 +121,43 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  .brand svg{width:22px}
  .quiet,#themeBtn{width:35px;height:35px;min-height:35px}
 }
+
+/* Import help */
+body.active .faq{display:none}
+.faq{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:5%;
+  border-top:1px solid var(--soft);
+  padding:40px 12px 56px;
+}
+.faq h2{max-width:11em;margin:12px 0;font:normal clamp(32px,3vw,44px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.faq details+details{border-top:1px solid var(--soft)}
+.faq summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:18px 0;
+  font-weight:600;
+  cursor:pointer;
+  list-style:none;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"";
+  flex:none;
+  width:16px;
+  height:16px;
+  background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;
+}
+.faq details[open] summary::after{background-size:100% 2px,0 0}
+.faq summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.faq p{color:var(--text);line-height:1.65;max-width:68ch;padding:0 32px 20px 0}
+@media(max-width:850px){
+  .faq{display:block;padding:24px 4px 32px}
+  .faq h2{font-size:30px;margin:0 0 12px}
+  .faq summary{padding:16px 0}
+  .faq p{font-size:15px;padding-right:0}
+}

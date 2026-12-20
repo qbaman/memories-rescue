@@ -171,6 +171,46 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
  .brand svg{width:22px}
  .quiet,#themeBtn{width:35px;height:35px;min-height:35px}
 }
+
+/* Import help */
+body.active .faq{display:none}
+.faq{
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:5%;
+  border-top:1px solid var(--soft);
+  padding:40px 12px 56px;
+}
+.faq h2{max-width:11em;margin:12px 0;font:normal clamp(32px,3vw,44px)/1.08 Georgia,serif;letter-spacing:-.04em}
+.faq details+details{border-top:1px solid var(--soft)}
+.faq summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:18px 0;
+  font-weight:600;
+  cursor:pointer;
+  list-style:none;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"";
+  flex:none;
+  width:16px;
+  height:16px;
+  background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;
+}
+.faq details[open] summary::after{background-size:100% 2px,0 0}
+.faq summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.faq p{color:var(--text);line-height:1.65;max-width:68ch;padding:0 32px 20px 0}
+@media(max-width:850px){
+  .faq{display:block;padding:24px 4px 32px}
+  .faq h2{font-size:30px;margin:0 0 12px}
+  .faq summary{padding:16px 0}
+  .faq p{font-size:15px;padding-right:0}
+}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -259,6 +299,51 @@ progress{width:80%;margin-top:20px;accent-color:var(--ink)}
 <button class="link" id="reset" hidden>Start over</button>
 </section>
 </main>
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">frequently asked questions</h2>
+  <div>
+    <details>
+      <summary>Snapchat gave me loads of ZIP files. Which ones do I download?</summary>
+      <p>All of them. It’s one export split into parts, and your Memories are spread across every part. Miss one and you’ll have gaps. Download them all into one folder before the link expires.</p>
+    </details>
+    <details>
+      <summary>Do I have to add them one at a time?</summary>
+      <p>No. Hit <strong>Choose ZIP files</strong> and select every part at once (Ctrl+A / Cmd+A). Memories Rescue reads them together as one export. You don’t need to unzip them first. If you already have, use <strong>Choose an extracted folder</strong>.</p>
+    </details>
+    <details>
+      <summary>The downloads are really slow. Any tips?</summary>
+      <p>Snapchat limits each download’s speed. Downloading several parts at the same time can help a lot. A free download manager can speed it up further by using multiple connections per file.</p>
+    </details>
+    <details>
+      <summary>Will my photos keep their original dates?</summary>
+      <p>Yes. When the export includes the date and time a Memory was taken, Memories Rescue writes them back into the file. Sort by date taken in your gallery so photos and videos appear in the right place instead of all showing as today.</p>
+    </details>
+    <details>
+      <summary>Can I put them in iCloud Photos / Google Photos?</summary>
+      <p>Yes. Upload the cleaned folders to Google Photos, use iCloud for Windows or iCloud.com/photos, or transfer them to your phone and import them. The dates are already inside the files. Check you have enough cloud storage first. A big Memories library can be tens of gigabytes.</p>
+    </details>
+    <details>
+      <summary>Do captions and stickers stay on?</summary>
+      <p>On photos, yes. Captions and stickers are merged back onto the image. On videos, not yet. Captioned videos currently come out without the caption. Dates are restored on both.</p>
+    </details>
+    <details>
+      <summary>Are my photos uploaded anywhere?</summary>
+      <p>No. Everything happens on your device, in your browser. No uploads, no account, no tracking. It even works offline once the page has loaded.</p>
+    </details>
+    <details>
+      <summary>Does this log into my Snapchat?</summary>
+      <p>Never. It only uses the official export you request yourself in Snapchat Settings → Privacy Controls → My Data.</p>
+    </details>
+    <details>
+      <summary>What about duplicates?</summary>
+      <p>Exact duplicates in the export are removed, and you get a report of what was rescued, skipped and deduplicated.</p>
+    </details>
+    <details>
+      <summary>Should I delete the original export afterwards?</summary>
+      <p>Not until you’ve checked the rescued library. Spot-check a few old photos for correct dates and captions first. Keep the ZIPs if anything is missing or you want the original video captions.</p>
+    </details>
+  </div>
+</section>
 <footer>
 <div class="signature">
   <a href="https://qbaman.xyz/">Memories Rescue</a> /
