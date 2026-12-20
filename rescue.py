@@ -10,6 +10,7 @@ from zipfile import BadZipFile, LargeZipFile
 
 from PIL import Image
 
+from options import Options, describe, select
 from media import photo, video
 from scan import Cancelled, Reader, check
 
@@ -44,12 +45,17 @@ def output_path(plan, destination):
     return root
 
 
-def publish(reader, db, root, temp, item, overlay, clean, stop):
+def publish(reader, db, root, temp, occurrences, item, overlay, clean, stop):
     date = item.date
     src = item.source
-    identity = (src.digest, date.isoformat(), item.location, overlay.digest if overlay else '', clean)
+    identity = (src.digest, date.isoformat() if date else None, item.location, overlay.digest if overlay else '', clean)
+    # Preserve existing first-copy checkpoints across upgrades and retries.
+    number = occurrences.get(identity, 0)
+    occurrences[identity] = number + 1
+    if number:
+        identity += (number,)
     token = hashlib.sha256(repr(identity).encode()).hexdigest()
-    folder = root / date.strftime('%Y/%Y-%m')
+    folder = root / (date.strftime('%Y/%Y-%m') if date else 'Undated')
     if folder.resolve() != folder:
         raise ValueError('Choose an output folder without linked subfolders.')
     folder.mkdir(parents=True, exist_ok=True)
@@ -65,7 +71,8 @@ def publish(reader, db, root, temp, item, overlay, clean, stop):
     with staged.open('wb') as stream:
         reader.transfer(src, stop, stream)
     if item.video:
-        video(staged, item)
+        if date:
+            video(staged, item)
     else:
         layer = None
         if overlay:
@@ -74,12 +81,13 @@ def publish(reader, db, root, temp, item, overlay, clean, stop):
                 reader.transfer(overlay, stop, stream)
         photo(staged, item, layer)
     check(stop)
-    os.utime(staged, (date.timestamp(), date.timestamp()))
+    if date:
+        os.utime(staged, (date.timestamp(), date.timestamp()))
     size = staged.stat().st_size
-    base = date.strftime('%Y-%m-%d_%H%M%S') + ('_clean' if clean else '')
+    base = date.strftime('%Y-%m-%d_%H%M%S') if date else 'memory_' + src.digest[:12]
     index = 0
     while True:
-        name = base + (f'_{index:02}' if index else '') + extension
+        name = base + (f'_{index:02}' if index else '') + ('_clean' if clean else '') + extension
         target = folder / name
         if not target.exists():
             # Checkpoint first so a process exit after publication can resume.
@@ -98,9 +106,12 @@ def publish(reader, db, root, temp, item, overlay, clean, stop):
 
 
 def process(plan, destination, keep=False, progress=lambda *args: None, stop=lambda: False):
+    options = keep if isinstance(keep, Options) else Options(captions='Both' if keep else 'With captions')
+    reasons, planned = select(plan, options)
+    occurrences = {}
     root = output_path(plan, destination)
     counts = dict(processed=0, skipped=0, duplicates=0, merged=0, clean=0, bytes=0)
-    notes = list(plan.warnings)
+    notes = describe(options, planned) + plan.warnings
     total = len(plan.items)
     status = 'Complete'
     with closing(sqlite3.connect(root / '.rescue.sqlite')) as db, Reader() as reader, TemporaryDirectory(dir=root) as work:
@@ -109,16 +120,19 @@ def process(plan, destination, keep=False, progress=lambda *args: None, stop=lam
             label = Path(item.source.name).name if item.source else f'History entry {i}'
             try:
                 check(stop)
-                if item.duplicate:
+                reason = reasons[i - 1]
+                if reason == 'duplicates':
                     counts['duplicates'] += 1
                 elif not item.source:
                     raise ValueError('Missing media. Check for another ZIP part.')
-                elif not item.date:
+                elif reason == 'undated':
                     raise ValueError('No reliable date in history or filename.')
+                elif reason:
+                    counts['skipped'] += 1
                 else:
-                    overlay = None if item.video else item.overlay
-                    args = reader, db, root, Path(work), item
-                    if keep and overlay:
+                    overlay = None if item.video or options.captions == 'Clean photos only' else item.overlay
+                    args = reader, db, root, Path(work), occurrences, item
+                    if options.captions == 'Both' and overlay:
                         created, size = publish(*args, None, True, stop)
                         counts['clean'] += created
                         counts['bytes'] += size

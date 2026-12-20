@@ -90,6 +90,10 @@ class Memory:
     overlay: Source | None = None
     duplicate: bool = False
 
+    @property
+    def identity(self):
+        return self.source.digest, self.overlay.digest if self.overlay else ''
+
 
 @dataclass
 class Scan:
@@ -177,7 +181,7 @@ def scan(inputs, progress=lambda *args: None, stop=lambda: False):
     seen = set()
     for item in items:
         if item.source:
-            identity = (item.source.digest, item.overlay.digest if item.overlay else '')
+            identity = item.identity
             item.duplicate = identity in seen
             seen.add(identity)
     return Scan(roots, items, warnings)

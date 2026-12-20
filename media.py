@@ -9,7 +9,6 @@ def dms(value):
 
 
 def photo(path, item, overlay=None):
-    stamp = item.date.strftime('%Y:%m:%d %H:%M:%S').encode()
     with Image.open(path, formats=('JPEG', 'PNG')) as image:
         if image.format not in ('JPEG', 'PNG') or image.width * image.height > 40_000_000:
             raise ValueError('Unsupported image or over 40 megapixels.')
@@ -25,8 +24,11 @@ def photo(path, item, overlay=None):
                         raise ValueError('Overlay exceeds 40 megapixels.')
                     mask = layer.convert('RGBA').resize(base.size, Image.Resampling.LANCZOS)
                     base.paste(mask, mask=mask.getchannel('A'))
-    metadata = {'0th': {306: stamp, 274: orientation},
-                'Exif': {36867: stamp, 36868: stamp}}
+    metadata = {'0th': {274: orientation}}
+    if item.date:
+        stamp = item.date.strftime('%Y:%m:%d %H:%M:%S').encode()
+        metadata['0th'][306] = stamp
+        metadata['Exif'] = {36867: stamp, 36868: stamp}
     if item.location:
         lat, lon = item.location
         metadata['GPS'] = {1: b'N' if lat >= 0 else b'S', 2: dms(lat),
